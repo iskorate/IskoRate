@@ -15,6 +15,8 @@ const collegeFilter = document.getElementById('collegeFilter');
 const results = document.getElementById('results');
 const resultSummary = document.getElementById('resultSummary');
 
+let activeRequest = 0;
+
 fillSelect(campusFilter, CAMPUSES, 'All campuses');
 fillSelect(collegeFilter, COLLEGES, 'All colleges and departments');
 
@@ -39,8 +41,6 @@ if (!supabase) {
 
   runSearch();
 }
-
-let activeRequest = 0;
 
 async function runSearch() {
   const term = searchInput.value.trim();
