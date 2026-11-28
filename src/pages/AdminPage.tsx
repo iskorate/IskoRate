@@ -1,7 +1,23 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { GraduationCap, LogOut } from 'lucide-react';
+
+import { EmptyState } from '../components/EmptyState';
 import { Feedback } from '../components/Feedback';
 import { StatusBadge } from '../components/StatusBadge';
+import { Alert } from '../components/ui/alert';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '../components/ui/table';
+import { Tabs, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { ApiError, api, errorMessage, isAbortError } from '../lib/api';
 import { formatDate } from '../lib/format';
 import { usePageMeta } from '../lib/usePageMeta';
@@ -170,160 +186,182 @@ export function AdminPage() {
 
   if (authState === 'checking') {
     return (
-      <div className="container py-5">
-        <p className="text-secondary">Checking your session...</p>
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <p className="text-muted-foreground">Checking your session...</p>
       </div>
     );
   }
 
   if (authError) {
     return (
-      <div className="container py-5">
-        <div className="alert alert-danger" role="alert">
-          Could not start the admin panel. {authError}
-        </div>
-        <Link className="btn btn-brand btn-sm" to="/admin/login">
-          Back to sign in
-        </Link>
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <Alert variant="destructive">Could not start the admin panel. {authError}</Alert>
+        <Button asChild size="sm" variant="outline" className="mt-3">
+          <Link to="/admin/login">Back to sign in</Link>
+        </Button>
       </div>
     );
   }
 
   return (
-    <div className="admin-body">
-      <nav className="navbar navbar-dark site-navbar">
-        <div className="container">
-          <span className="navbar-brand">IskoRate admin</span>
-          <div className="d-flex align-items-center gap-3">
-            <Link className="nav-link text-white-50 d-none d-sm-inline" to="/">
+    <div className="min-h-dvh bg-background">
+      <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
+        <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-4 px-4 sm:px-6">
+          <Link className="flex items-center gap-2.5" to="/">
+            <span className="flex size-9 items-center justify-center rounded-md border border-primary/60 bg-primary/15 text-gold">
+              <GraduationCap className="size-5" aria-hidden="true" />
+            </span>
+            <span className="font-serif text-xl leading-none tracking-tight">
+              Isko<span className="text-gold">Rate</span>
+            </span>
+            <span className="hidden text-sm text-muted-foreground sm:inline">/ admin</span>
+          </Link>
+          <div className="ml-auto flex items-center gap-3">
+            <Link
+              className="hidden text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:inline"
+              to="/"
+            >
               View site
             </Link>
-            <button className="btn btn-sm btn-outline-light" type="button" onClick={() => void handleSignOut()}>
+            <Button variant="outline" size="sm" type="button" onClick={() => void handleSignOut()}>
+              <LogOut aria-hidden="true" />
               Sign out
-            </button>
+            </Button>
           </div>
         </div>
-      </nav>
+      </header>
 
-      <main className="container py-4">
-        <section className="mb-5">
-          <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+      <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
+        <section className="mb-12">
+          <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h1 className="h4 mb-1">Review queue</h1>
-              <p className="text-secondary small mb-0">{email}</p>
+              <p className="eyebrow text-gold">Moderation</p>
+              <h1 className="mt-2 text-3xl">Review queue</h1>
+              <p className="mt-1 text-sm text-muted-foreground">{email}</p>
             </div>
-            <div className="btn-group btn-group-sm" role="group" aria-label="Filter by status">
-              {statusTabs.map((tab) => (
-                <button
-                  key={tab.value}
-                  className={`btn btn-outline-secondary${status === tab.value ? ' active' : ''}`}
-                  type="button"
-                  onClick={() => {
-                    setStatus(tab.value);
-                    setQueueFeedback(null);
-                  }}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
+            <Tabs
+              value={status}
+              onValueChange={(value) => {
+                setStatus(value as StatusFilter);
+                setQueueFeedback(null);
+              }}
+            >
+              <TabsList className="w-full sm:w-fit" aria-label="Filter by status">
+                {statusTabs.map((tab) => (
+                  <TabsTrigger key={tab.value} value={tab.value}>
+                    {tab.label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
           </div>
 
-          <Feedback feedback={queueFeedback} />
+          <Feedback feedback={queueFeedback} className="mb-3" />
 
-          <div className="table-responsive">
-            {queueLoading ? (
-              <p className="text-secondary small mb-0">Loading posts...</p>
-            ) : queue.length === 0 ? (
-              <div className="empty-state">
-                <p className="mb-0">Nothing here right now.</p>
-              </div>
-            ) : (
-              <table className="table table-sm align-middle bg-white">
-                <thead>
-                  <tr>
-                    <th scope="col">Professor</th>
-                    <th scope="col">Rating</th>
-                    <th scope="col">Subject and comment</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Date</th>
-                    <th scope="col">
-                      <span className="visually-hidden">Actions</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
+          {queueLoading ? (
+            <p className="text-sm text-muted-foreground">Loading posts...</p>
+          ) : queue.length === 0 ? (
+            <EmptyState title="Nothing here right now." />
+          ) : (
+            <div className="overflow-hidden rounded-lg border border-border bg-card">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Professor</TableHead>
+                    <TableHead>Rating</TableHead>
+                    <TableHead>Subject and comment</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead>
+                      <span className="sr-only">Actions</span>
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {queue.map((rating) => {
                     const busy = busyId === rating.id;
 
                     return (
-                      <tr key={rating.id}>
-                        <td>
-                          <span className="fw-semibold">{rating.professor.name}</span>
-                          <div className="small text-secondary">{rating.professor.campus}</div>
-                          <div className="small text-secondary">{rating.professor.college}</div>
-                        </td>
-                        <td className="text-nowrap">{rating.stars} / 5</td>
-                        <td>
-                          <div className="small fw-semibold">{rating.subject}</div>
-                          <div className="small comment-text">{rating.comment}</div>
-                        </td>
-                        <td>
+                      <TableRow key={rating.id}>
+                        <TableCell className="whitespace-normal">
+                          <span className="font-medium">{rating.professor.name}</span>
+                          <div className="text-xs text-muted-foreground">
+                            {rating.professor.campus}
+                          </div>
+                          <div className="text-xs text-muted-foreground">
+                            {rating.professor.college}
+                          </div>
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap tabular-nums">
+                          {rating.stars} / 5
+                        </TableCell>
+                        <TableCell className="max-w-md min-w-56 whitespace-normal">
+                          <div className="text-sm font-medium">{rating.subject}</div>
+                          <div className="text-sm text-muted-foreground whitespace-pre-line">
+                            {rating.comment}
+                          </div>
+                        </TableCell>
+                        <TableCell>
                           <StatusBadge status={rating.status} />
-                        </td>
-                        <td className="small text-nowrap">{formatDate(rating.createdAt)}</td>
-                        <td>
-                          <div className="d-flex flex-wrap gap-1">
+                        </TableCell>
+                        <TableCell className="text-xs whitespace-nowrap text-muted-foreground">
+                          {formatDate(rating.createdAt)}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex flex-wrap gap-1.5">
                             {rating.status !== 'published' ? (
-                              <button
-                                className="btn btn-sm btn-success"
+                              <Button
+                                size="sm"
                                 type="button"
                                 disabled={busy}
                                 onClick={() => void handleQueueAction(rating, 'publish')}
                               >
                                 Publish
-                              </button>
+                              </Button>
                             ) : null}
                             {rating.status !== 'hidden' ? (
-                              <button
-                                className="btn btn-sm btn-outline-secondary"
+                              <Button
+                                size="sm"
+                                variant="outline"
                                 type="button"
                                 disabled={busy}
                                 onClick={() => void handleQueueAction(rating, 'hide')}
                               >
                                 Hide
-                              </button>
+                              </Button>
                             ) : null}
-                            <button
-                              className="btn btn-sm btn-outline-danger"
+                            <Button
+                              size="sm"
+                              variant="outline"
                               type="button"
                               disabled={busy}
+                              className="border-destructive/40 text-destructive hover:border-destructive hover:bg-destructive hover:text-destructive-foreground"
                               onClick={() => void handleQueueAction(rating, 'delete')}
                             >
                               Delete
-                            </button>
+                            </Button>
                           </div>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     );
                   })}
-                </tbody>
-              </table>
-            )}
-          </div>
+                </TableBody>
+              </Table>
+            </div>
+          )}
         </section>
 
         <section>
-          <h2 className="h5 mb-1">Professors</h2>
-          <p className="text-secondary small mb-3">
+          <p className="eyebrow text-gold">Directory</p>
+          <h2 className="mt-2 text-2xl">Professors</h2>
+          <p className="mb-4 text-sm text-muted-foreground">
             Deleting a professor removes every rating attached to it.
           </p>
-          <div className="mb-3">
-            <label className="form-label visually-hidden" htmlFor="professorSearch">
+          <div className="mb-3 max-w-sm space-y-2">
+            <Label className="sr-only" htmlFor="professorSearch">
               Filter professors
-            </label>
-            <input
-              className="form-control"
+            </Label>
+            <Input
               id="professorSearch"
               type="search"
               placeholder="Filter by name"
@@ -333,49 +371,55 @@ export function AdminPage() {
             />
           </div>
 
-          <Feedback feedback={professorFeedback} />
+          <Feedback feedback={professorFeedback} className="mb-3" />
 
-          <div className="table-responsive">
-            {visibleProfessors.length === 0 ? (
-              <div className="empty-state">
-                <p className="mb-0">No professor matched that filter.</p>
-              </div>
-            ) : (
-              <table className="table table-sm align-middle bg-white">
-                <thead>
-                  <tr>
-                    <th scope="col">Name</th>
-                    <th scope="col">Campus</th>
-                    <th scope="col">College</th>
-                    <th scope="col">Ratings</th>
-                    <th scope="col">
-                      <span className="visually-hidden">Actions</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
+          {visibleProfessors.length === 0 ? (
+            <EmptyState title="No professor matched that filter." />
+          ) : (
+            <div className="overflow-hidden rounded-lg border border-border bg-card">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Campus</TableHead>
+                    <TableHead>College</TableHead>
+                    <TableHead>Ratings</TableHead>
+                    <TableHead>
+                      <span className="sr-only">Actions</span>
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {visibleProfessors.map((professor) => (
-                    <tr key={professor.id}>
-                      <td className="fw-semibold">{professor.name}</td>
-                      <td className="small">{professor.campus}</td>
-                      <td className="small">{professor.college}</td>
-                      <td className="small">{Number(professor.ratingCount) || 0}</td>
-                      <td>
-                        <button
-                          className="btn btn-sm btn-outline-danger"
+                    <TableRow key={professor.id}>
+                      <TableCell className="font-medium">{professor.name}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">
+                        {professor.campus}
+                      </TableCell>
+                      <TableCell className="text-sm text-muted-foreground">
+                        {professor.college}
+                      </TableCell>
+                      <TableCell className="text-sm tabular-nums">
+                        {Number(professor.ratingCount) || 0}
+                      </TableCell>
+                      <TableCell>
+                        <Button
+                          size="sm"
+                          variant="outline"
                           type="button"
                           disabled={busyId === professor.id}
+                          className="border-destructive/40 text-destructive hover:border-destructive hover:bg-destructive hover:text-destructive-foreground"
                           onClick={() => void handleDeleteProfessor(professor)}
                         >
                           Delete
-                        </button>
-                      </td>
-                    </tr>
+                        </Button>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
-            )}
-          </div>
+                </TableBody>
+              </Table>
+            </div>
+          )}
         </section>
       </main>
     </div>

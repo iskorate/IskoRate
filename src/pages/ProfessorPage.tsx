@@ -1,9 +1,19 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft, Star } from 'lucide-react';
+
+import { EmptyState } from '../components/EmptyState';
 import { Feedback } from '../components/Feedback';
+import { ReviewCard } from '../components/ReviewCard';
 import { StarRatingInput } from '../components/StarRatingInput';
+import { Alert, AlertDescription, AlertTitle } from '../components/ui/alert';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
+import { Tabs, TabsList, TabsTrigger } from '../components/ui/tabs';
+import { Textarea } from '../components/ui/textarea';
 import { api, errorMessage, isAbortError, ApiError } from '../lib/api';
-import { formatDate, plural } from '../lib/format';
+import { plural } from '../lib/format';
 import { getBrowserId, getVotedIds, markVoted } from '../lib/storage';
 import type { FeedbackState, ProfessorSummary, PublishedRating } from '../types';
 
@@ -11,6 +21,23 @@ type PageError = {
   title: string;
   detail: string;
 };
+
+function Stars({ value, className }: { value: number; className?: string }) {
+  return (
+    <span className={className} aria-hidden="true">
+      {[1, 2, 3, 4, 5].map((star) => (
+        <Star
+          key={star}
+          className={
+            star <= Math.round(value)
+              ? 'inline size-4 fill-gold text-gold'
+              : 'inline size-4 fill-transparent text-muted-foreground/30'
+          }
+        />
+      ))}
+    </span>
+  );
+}
 
 export function ProfessorPage() {
   const { id } = useParams<{ id: string }>();
@@ -166,7 +193,10 @@ export function ProfessorPage() {
         ),
       );
     } catch (error) {
-      setCommentFeedback({ type: 'danger', message: `The upvote did not go through. ${errorMessage(error)}` });
+      setCommentFeedback({
+        type: 'danger',
+        message: `The upvote did not go through. ${errorMessage(error)}`,
+      });
     } finally {
       setVotingId(null);
     }
@@ -174,26 +204,24 @@ export function ProfessorPage() {
 
   if (loading) {
     return (
-      <div className="row justify-content-center">
-        <div className="col-lg-8">
-          <p className="text-secondary">Loading professor...</p>
-        </div>
+      <div className="mx-auto max-w-4xl">
+        <p className="text-muted-foreground">Loading professor...</p>
       </div>
     );
   }
 
   if (pageError || !professor) {
     return (
-      <div className="row justify-content-center">
-        <div className="col-lg-8">
-          <div className="alert alert-warning" role="alert">
-            <p className="mb-1 fw-semibold">{pageError?.title ?? 'That professor is not available.'}</p>
-            <p className="mb-2 small">{pageError?.detail ?? 'Go back to the search page and try again.'}</p>
-            <Link className="btn btn-sm btn-brand" to="/">
-              Back to search
-            </Link>
-          </div>
-        </div>
+      <div className="mx-auto max-w-4xl">
+        <Alert variant="warning">
+          <AlertTitle>{pageError?.title ?? 'That professor is not available.'}</AlertTitle>
+          <AlertDescription>
+            <p>{pageError?.detail ?? 'Go back to the search page and try again.'}</p>
+            <Button asChild size="sm" variant="outline" className="mt-3">
+              <Link to="/">Back to search</Link>
+            </Button>
+          </AlertDescription>
+        </Alert>
       </div>
     );
   }
@@ -202,146 +230,138 @@ export function ProfessorPage() {
   const average = Number(professor.averageRating) || 0;
 
   return (
-    <div className="row justify-content-center">
-      <div className="col-lg-8">
-        <section className="card card-body shadow-sm mb-4">
-          <div className="d-flex flex-column flex-sm-row justify-content-between gap-3">
-            <div>
-              <h1 className="h3 mb-1">{professor.name}</h1>
-              <p className="text-secondary mb-0">
-                {professor.campus} | {professor.college}
-              </p>
-            </div>
-            <div className="text-sm-end">
-              <div className="rating-value">{count > 0 ? `${average.toFixed(1)} / 5` : 'No rating yet'}</div>
-              <p className="text-secondary small mb-0">
-                {count > 0
-                  ? `${count} ${plural(count, 'rating', 'ratings')}`
-                  : 'Be the first to rate'}
-              </p>
-            </div>
-          </div>
-        </section>
+    <div className="mx-auto max-w-4xl">
+      <Link
+        className="mb-5 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        to="/"
+      >
+        <ArrowLeft className="size-4" aria-hidden="true" />
+        Back to search
+      </Link>
 
-        <section className="card card-body shadow-sm mb-4">
-          <h2 className="h5 mb-1">Rate this professor</h2>
-          <p className="text-secondary small mb-3">
-            Your post goes to the admin review queue first. No name or email is collected.
-          </p>
-          <Feedback feedback={ratingFeedback} />
-          <form noValidate onSubmit={handleRatingSubmit}>
-            <fieldset className="mb-3">
-              <legend className="form-label fs-6">Stars</legend>
-              <StarRatingInput value={stars} onChange={setStars} />
-            </fieldset>
-            <div className="mb-3">
-              <label className="form-label" htmlFor="ratingSubject">
-                Subject taken
-              </label>
-              <input
-                className="form-control"
-                id="ratingSubject"
-                name="subject"
-                type="text"
-                maxLength={120}
-                required
-                value={subject}
-                onChange={(event) => setSubject(event.target.value)}
-              />
-            </div>
-            <div className="mb-3">
-              <label className="form-label" htmlFor="ratingComment">
-                Comment
-              </label>
-              <textarea
-                className="form-control"
-                id="ratingComment"
-                name="comment"
-                rows={4}
-                maxLength={1500}
-                required
-                value={comment}
-                onChange={(event) => setComment(event.target.value)}
-              />
-              <div className="form-text">
-                Talk about teaching, grading, and workload. Personal attacks are rejected.
+      <section className="relative overflow-hidden rounded-lg border border-border bg-card p-6 sm:p-8">
+        <div className="hero-glow pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
+        <div className="relative flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <p className="eyebrow text-gold">Professor profile</p>
+            <h1 className="mt-3 text-4xl leading-tight sm:text-5xl">{professor.name}</h1>
+            <p className="mt-3 text-sm text-muted-foreground">
+              {professor.campus} <span className="mx-1.5 text-border">/</span> {professor.college}
+            </p>
+          </div>
+          <div className="shrink-0 rounded-lg border border-border bg-background/60 px-5 py-4 sm:text-right">
+            {count > 0 ? (
+              <div className="font-serif text-4xl leading-none">
+                {average.toFixed(1)}
+                <span className="ml-1 text-base text-muted-foreground">/ 5</span>
               </div>
-            </div>
-            <button className="btn btn-brand" type="submit" disabled={submitting}>
-              {submitting ? 'Submitting...' : 'Submit for review'}
-            </button>
-          </form>
-        </section>
+            ) : (
+              <div className="font-serif text-2xl leading-none text-muted-foreground">Unrated</div>
+            )}
+            <Stars value={average} className="mt-2 block" />
+            <p className="mt-2 text-xs text-muted-foreground">
+              {count > 0
+                ? `${count} published ${plural(count, 'review', 'reviews')}`
+                : 'Be the first to review'}
+            </p>
+          </div>
+        </div>
+      </section>
 
-        <section>
-          <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
-            <h2 className="h5 mb-0">Student comments</h2>
-            <div className="btn-group btn-group-sm" role="group" aria-label="Sort comments">
-              <button
-                className={`btn btn-outline-secondary${sortMode === 'newest' ? ' active' : ''}`}
-                type="button"
-                onClick={() => setSortMode('newest')}
-              >
-                Newest
-              </button>
-              <button
-                className={`btn btn-outline-secondary${sortMode === 'upvoted' ? ' active' : ''}`}
-                type="button"
-                onClick={() => setSortMode('upvoted')}
-              >
-                Most upvoted
-              </button>
-            </div>
+      <section className="mt-5 rounded-lg border border-border bg-card p-6 sm:p-8">
+        <p className="eyebrow text-gold">Your experience</p>
+        <h2 className="mt-2 text-2xl">Rate this professor</h2>
+        <p className="mt-2 mb-5 text-sm leading-relaxed text-muted-foreground">
+          Your post goes to the admin review queue first. No name or email is collected.
+        </p>
+        <Feedback feedback={ratingFeedback} className="mb-5" />
+        <form noValidate onSubmit={handleRatingSubmit} className="space-y-5">
+          <fieldset className="space-y-2">
+            <legend className="text-xs font-semibold tracking-wide text-foreground/80 uppercase">
+              Stars
+            </legend>
+            <StarRatingInput value={stars} onChange={setStars} />
+          </fieldset>
+
+          <div className="space-y-2">
+            <Label htmlFor="ratingSubject">Subject taken</Label>
+            <Input
+              id="ratingSubject"
+              name="subject"
+              type="text"
+              maxLength={120}
+              required
+              value={subject}
+              onChange={(event) => setSubject(event.target.value)}
+            />
           </div>
 
-          <p className="text-secondary small">
-            {commentsLoading
-              ? 'Loading comments...'
-              : `${sortedRatings.length} published ${plural(sortedRatings.length, 'comment', 'comments')}`}
-          </p>
-          <Feedback feedback={commentFeedback} />
-
-          {!commentsLoading && sortedRatings.length === 0 ? (
-            <div className="empty-state">
-              <p className="mb-1">No published comments yet.</p>
-              <p className="small text-secondary mb-0">
-                Ratings appear here after an admin reviews them.
-              </p>
-            </div>
-          ) : null}
-
-          <div className="vstack gap-3">
-            {sortedRatings.map((rating) => {
-              const hasVotedAlready = voted.has(rating.id);
-              const isVoting = votingId === rating.id;
-
-              return (
-                <article className="card" key={rating.id}>
-                  <div className="card-body">
-                    <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
-                      <div className="d-flex align-items-center gap-2">
-                        <span className="badge text-bg-light border">{rating.stars} / 5</span>
-                        <span className="small text-secondary">{rating.subject}</span>
-                      </div>
-                      <span className="small comment-meta">{formatDate(rating.createdAt)}</span>
-                    </div>
-                    <p className="comment-text mb-3">{rating.comment}</p>
-                    <button
-                      className="btn btn-sm btn-outline-secondary upvote-btn"
-                      type="button"
-                      disabled={hasVotedAlready || isVoting}
-                      onClick={() => void handleUpvote(rating.id)}
-                    >
-                      <i className="bi bi-hand-thumbs-up" aria-hidden="true" /> Helpful (
-                      {rating.upvoteCount})
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
+          <div className="space-y-2">
+            <Label htmlFor="ratingComment">Comment</Label>
+            <Textarea
+              id="ratingComment"
+              name="comment"
+              rows={4}
+              maxLength={1500}
+              required
+              value={comment}
+              onChange={(event) => setComment(event.target.value)}
+            />
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Talk about teaching, grading, and workload. Personal attacks are rejected.
+            </p>
           </div>
-        </section>
-      </div>
+
+          <Button type="submit" disabled={submitting}>
+            {submitting ? 'Submitting...' : 'Submit for review'}
+          </Button>
+        </form>
+      </section>
+
+      <section className="mt-10">
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="eyebrow text-gold">Student comments</p>
+            <h2 className="mt-2 text-3xl">What students said</h2>
+          </div>
+          <Tabs
+            value={sortMode}
+            onValueChange={(value) => setSortMode(value as 'newest' | 'upvoted')}
+          >
+            <TabsList aria-label="Sort comments">
+              <TabsTrigger value="newest">Newest</TabsTrigger>
+              <TabsTrigger value="upvoted">Most upvoted</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </div>
+
+        <p className="mb-3 text-sm text-muted-foreground">
+          {commentsLoading
+            ? 'Loading comments...'
+            : `${sortedRatings.length} published ${plural(sortedRatings.length, 'comment', 'comments')}`}
+        </p>
+        <Feedback feedback={commentFeedback} className="mb-3" />
+
+        {!commentsLoading && sortedRatings.length === 0 ? (
+          <EmptyState
+            className="mb-4"
+            title="No published comments yet."
+            description="Ratings appear here after an admin reviews them."
+          />
+        ) : null}
+
+        <div className="space-y-3">
+          {sortedRatings.map((rating) => (
+            <ReviewCard
+              key={rating.id}
+              rating={rating}
+              voted={voted.has(rating.id)}
+              voting={votingId === rating.id}
+              onUpvote={(id) => void handleUpvote(id)}
+            />
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

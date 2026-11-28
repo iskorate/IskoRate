@@ -18,6 +18,15 @@ export type PublishedRating = {
   createdAt: string;
 };
 
+export type FeedRating = PublishedRating & {
+  professor: {
+    id: string;
+    name: string;
+    campus: string;
+    college: string;
+  };
+};
+
 export type AdminRating = PublishedRating & {
   status: RatingStatus;
   professor: {
@@ -35,3 +44,8 @@ export type FeedbackState = {
   type: 'success' | 'danger' | 'warning';
   message: string;
 } | null;
+
+export type SiteStats = {
+  professors: number;
+  publishedRatings: number;
+};

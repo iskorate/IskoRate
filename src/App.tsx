@@ -4,9 +4,11 @@ import { Layout } from './components/Layout';
 import { AddProfessorPage } from './pages/AddProfessorPage';
 import { AdminLoginPage } from './pages/AdminLoginPage';
 import { AdminPage } from './pages/AdminPage';
+import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ProfessorPage } from './pages/ProfessorPage';
-import { SearchPage } from './pages/SearchPage';
+import { ProfessorsPage } from './pages/ProfessorsPage';
+import { ReviewFeedPage } from './pages/ReviewFeedPage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -24,7 +26,9 @@ export default function App() {
       <ScrollToTop />
       <Routes>
         <Route element={<Layout />}>
-          <Route index element={<SearchPage />} />
+          <Route index element={<HomePage />} />
+          <Route path="professors" element={<ProfessorsPage />} />
+          <Route path="reviews" element={<ReviewFeedPage />} />
           <Route path="add-professor" element={<AddProfessorPage />} />
           <Route path="professor/:id" element={<ProfessorPage />} />
           <Route path="*" element={<NotFoundPage />} />

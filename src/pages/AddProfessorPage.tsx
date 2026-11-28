@@ -1,6 +1,17 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+
 import { Feedback } from '../components/Feedback';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../components/ui/select';
 import { api, errorMessage } from '../lib/api';
 import { usePageMeta } from '../lib/usePageMeta';
 import { CAMPUSES, COLLEGES } from '../../shared/constants';
@@ -54,87 +65,82 @@ export function AddProfessorPage() {
   }
 
   return (
-    <div className="row justify-content-center">
-      <div className="col-lg-7">
-        <h1 className="h3 mb-2">Add a professor</h1>
-        <p className="text-secondary mb-4">
+    <div className="mx-auto max-w-2xl">
+      <div className="mb-7">
+        <p className="eyebrow text-gold">Directory</p>
+        <h1 className="mt-3 text-4xl leading-tight">Add a professor</h1>
+        <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
           IskoRate has no preloaded list. If a professor is not on the site yet, add them here. The
           name is saved exactly as you type it and is not merged with other entries.
         </p>
-
-        <Feedback feedback={feedback} />
-
-        <form className="card card-body shadow-sm" noValidate onSubmit={handleSubmit}>
-          <div className="mb-3">
-            <label className="form-label" htmlFor="profName">
-              Professor name
-            </label>
-            <input
-              className="form-control"
-              id="profName"
-              name="name"
-              type="text"
-              maxLength={120}
-              autoComplete="off"
-              required
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-            />
-            <div className="form-text">
-              Use the name as students know it, for example &quot;Marianne S.&quot; or &quot;Engr.
-              Marianne S.&quot;
-            </div>
-          </div>
-          <div className="mb-3">
-            <label className="form-label" htmlFor="profCampus">
-              Campus
-            </label>
-            <select
-              className="form-select"
-              id="profCampus"
-              name="campus"
-              required
-              value={campus}
-              onChange={(event) => setCampus(event.target.value)}
-            >
-              <option value="">Choose a campus</option>
-              {CAMPUSES.map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="mb-4">
-            <label className="form-label" htmlFor="profCollege">
-              College or department
-            </label>
-            <select
-              className="form-select"
-              id="profCollege"
-              name="college"
-              required
-              value={college}
-              onChange={(event) => setCollege(event.target.value)}
-            >
-              <option value="">Choose a college or department</option>
-              {COLLEGES.map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="d-flex gap-2">
-            <button className="btn btn-brand" type="submit" disabled={submitting}>
-              {submitting ? 'Adding...' : 'Add professor'}
-            </button>
-            <Link className="btn btn-outline-secondary" to="/">
-              Cancel
-            </Link>
-          </div>
-        </form>
       </div>
+
+      <Feedback feedback={feedback} className="mb-5" />
+
+      <form
+        className="space-y-5 rounded-lg border border-border bg-card p-6"
+        noValidate
+        onSubmit={handleSubmit}
+      >
+        <div className="space-y-2">
+          <Label htmlFor="profName">Professor name</Label>
+          <Input
+            id="profName"
+            name="name"
+            type="text"
+            maxLength={120}
+            autoComplete="off"
+            required
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+          />
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Use the name as students know it, for example &quot;Marianne S.&quot; or &quot;Engr.
+            Marianne S.&quot;
+          </p>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="profCampus">Campus</Label>
+          <Select value={campus} onValueChange={setCampus}>
+            <SelectTrigger id="profCampus" className="w-full">
+              <SelectValue placeholder="Choose a campus" />
+            </SelectTrigger>
+            <SelectContent>
+              {CAMPUSES.map((value) => (
+                <SelectItem key={value} value={value}>
+                  {value}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="profCollege">College or department</Label>
+          <Select value={college} onValueChange={setCollege}>
+            <SelectTrigger id="profCollege" className="w-full">
+              <SelectValue placeholder="Choose a college or department" />
+            </SelectTrigger>
+            <SelectContent>
+              {COLLEGES.map((value) => (
+                <SelectItem key={value} value={value}>
+                  {value}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="flex flex-wrap gap-2 pt-1">
+          <Button type="submit" disabled={submitting}>
+            {submitting ? 'Adding...' : 'Add professor'}
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/">Cancel</Link>
+          </Button>
+        </div>
+      </form>
     </div>
   );
 }

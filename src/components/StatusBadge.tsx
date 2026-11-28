@@ -1,11 +1,12 @@
 import type { RatingStatus } from '../../shared/constants';
+import { Badge } from './ui/badge';
 
-const styles: Record<RatingStatus, string> = {
-  pending: 'text-bg-warning',
-  published: 'text-bg-success',
-  hidden: 'text-bg-secondary',
+const variants: Record<RatingStatus, 'warning' | 'success' | 'secondary'> = {
+  pending: 'warning',
+  published: 'success',
+  hidden: 'secondary',
 };
 
 export function StatusBadge({ status }: { status: RatingStatus }) {
-  return <span className={`badge ${styles[status]}`}>{status}</span>;
+  return <Badge variant={variants[status]}>{status}</Badge>;
 }

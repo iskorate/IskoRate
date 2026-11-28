@@ -1,18 +1,25 @@
 import { Link } from 'react-router-dom';
+import { SearchX } from 'lucide-react';
+
+import { Button } from '../components/ui/button';
 import { usePageMeta } from '../lib/usePageMeta';
 
 export function NotFoundPage() {
   usePageMeta('Page not found | IskoRate');
 
   return (
-    <div className="row justify-content-center">
-      <div className="col-lg-6 text-center">
-        <h1 className="h3 mb-2">Page not found</h1>
-        <p className="text-secondary mb-4">That page does not exist on IskoRate.</p>
-        <Link className="btn btn-brand" to="/">
-          Back to search
-        </Link>
-      </div>
+    <div className="mx-auto max-w-lg px-4 py-24 text-center">
+      <span className="mx-auto mb-5 flex size-12 items-center justify-center rounded-full border border-border bg-card text-muted-foreground">
+        <SearchX className="size-5" aria-hidden="true" />
+      </span>
+      <p className="eyebrow text-gold">404</p>
+      <h1 className="mt-3 text-4xl">Page not found</h1>
+      <p className="mt-3 mb-7 text-sm text-muted-foreground">
+        That page does not exist on IskoRate.
+      </p>
+      <Button asChild>
+        <Link to="/">Back to search</Link>
+      </Button>
     </div>
   );
 }
