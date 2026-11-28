@@ -8,7 +8,7 @@ appears on the site.
 ## Stack
 
 - React 19 + Vite + React Router
-- Bootstrap 5 and Bootstrap Icons
+- Tailwind CSS 4 with shadcn/ui components (dark editorial theme)
 - Express 5 API server
 - PostgreSQL with Drizzle ORM
 - Cloudflare Workers with static assets
@@ -90,12 +90,12 @@ driver. Local Node uses `node-postgres` instead.
 .
 ├── index.html                Vite entry
 ├── src/
-│   ├── components/           Layout, feedback, star input, cards
+│   ├── components/           Layout, feedback, star input, cards, and ui/ shadcn primitives
 │   ├── lib/                  API client, formatting, browser storage
-│   ├── pages/                Search, add professor, professor, admin
+│   ├── pages/                Home, professors, reviews, add professor, profile, admin
 │   ├── App.tsx               Routes
 │   ├── main.tsx              React entry
-│   └── styles.css            Brand styles on top of Bootstrap
+│   └── index.css             Tailwind entry and shadcn theme tokens
 ├── server/
 │   ├── db/
 │   │   ├── schema.ts         Drizzle schema for all tables
@@ -124,7 +124,9 @@ driver. Local Node uses `node-postgres` instead.
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Search and filter professors |
+| `/` | Home: search, top-rated professors, recent reviews |
+| `/professors` | Professor directory with filters and sorting |
+| `/reviews` | Published review feed with sorting and campus filter |
 | `/add-professor` | Add a professor who is not listed yet |
 | `/professor/:id` | Professor profile, ratings, and upvotes |
 | `/admin/login` | Admin sign in |
@@ -134,11 +136,13 @@ driver. Local Node uses `node-postgres` instead.
 
 | Method | Path | Access | Purpose |
 | --- | --- | --- | --- |
-| `GET` | `/api/professors` | Public | Search with `q`, `campus`, `college` |
+| `GET` | `/api/stats` | Public | Professor and published review totals |
+| `GET` | `/api/professors` | Public | Search with `q`, `campus`, `college`, `sort` |
 | `POST` | `/api/professors` | Public | Add a professor |
 | `GET` | `/api/professors/:id` | Public | Professor with published rating summary |
 | `GET` | `/api/professors/:id/ratings` | Public | Published comments |
 | `POST` | `/api/professors/:id/ratings` | Public | Submit a pending rating |
+| `GET` | `/api/reviews` | Public | Published review feed with `sort`, `campus` |
 | `POST` | `/api/ratings/:id/upvotes` | Public | Upvote with a browser id |
 | `POST` | `/api/auth/login` | Public | Admin sign in |
 | `GET` | `/api/auth/me` | Admin | Current admin |

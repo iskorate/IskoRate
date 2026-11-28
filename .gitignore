@@ -37,6 +37,9 @@ Thumbs.db
 .vscode/
 *.swp
 
+# Neon CLI local state
+.neon
+
 # Caches
 .cache/
 .turbo/

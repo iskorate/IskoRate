@@ -8,7 +8,7 @@ deploys as a single Cloudflare Worker with Workers static assets.
 | Layer | Choice | Notes |
 | --- | --- | --- |
 | Frontend | React 19, Vite 8, React Router 7 | SPA routes for search, add professor, profile, and admin |
-| UI | Bootstrap 5.3 and Bootstrap Icons | Installed from npm and bundled by Vite. Brand styles live in `src/styles.css`. |
+| UI | Tailwind CSS 4 and shadcn/ui | Components live in `src/components/ui`. Theme tokens and the dark palette live in `src/index.css`. |
 | API | Express 5 | JSON API under `/api`, validation with Zod |
 | Database | PostgreSQL 14+ (Neon in production) | Four tables plus a sessions table, foreign keys, and checks |
 | ORM | Drizzle ORM and Drizzle Kit | Typed queries and generated SQL migrations in `drizzle/` |
@@ -25,7 +25,7 @@ deploys as a single Cloudflare Worker with Workers static assets.
 - Drizzle ORM 0.45, Drizzle Kit 0.31
 - Neon serverless driver 1.x, Wrangler 4.x
 - PostgreSQL 17 in `docker-compose.yml`; anything 14+ works
-- Bootstrap 5.3.9, Bootstrap Icons 1.13
+- Tailwind CSS 4.3, shadcn/ui (new-york), Lucide icons
 
 The versions in `package.json` and `package-lock.json` are the ones that were
 built and tested.
