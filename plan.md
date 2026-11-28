@@ -51,24 +51,29 @@ mobile app.
 | Sprint 2 | Nov 28 to Dec 4 | Professor page, rating form, admin login and queue |
 | Sprint 3 | Dec 5 to 9 | Filters, upvotes, sorting, delete professor |
 | Testing | Dec 8 to 11 | Test cases, bug fixes |
-| Deployment | Dec 11 to 12 | Netlify release, user and admin guides |
+| Deployment | Dec 11 to 12 | Cloudflare Workers and Neon release, user and admin guides |
 | Buffer | Dec 13 to 19 | Fixes and presentation preparation |
 
 ## Current status
 
-Sprint 1 baseline is committed:
+The app has been rebuilt on the final stack:
 
-- Static pages for search, add professor, professor profile, and admin
-- Supabase schema, policies, and setup steps
-- Search, add professor, rating, upvote, and moderation code
+- React and Vite SPA for search, add professor, professor profile, and admin
+- Express API with PostgreSQL and Drizzle migrations
+- Search, add professor, rating, upvote, and moderation endpoints
+- Admin email/password sign-in with PBKDF2 hashes and database sessions
+- Campus and college lists shared by the client and server
+- Cloudflare Workers deployment with Workers assets, Neon PostgreSQL, and
+  Drizzle migrations
 
 Before the December 12 release:
 
-- Create the Supabase project and run the two SQL files.
-- Add the first admin account and fill in `assets/js/config.js`.
-- Run the student and admin test cases from the QA plan.
-- Deploy to Netlify and check the flow on a phone.
+- Run the student and admin test cases from the QA plan on the new stack.
+- Check the full student and admin flow on a phone.
+- Connect a custom domain if the team does not want to use `workers.dev`.
 - Update the user guide and admin guide.
+- Decide whether to add rate limiting or a CAPTCHA before opening the site to
+  the public.
 
 ## Definition of done
 

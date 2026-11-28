@@ -16,7 +16,12 @@ coverage/
 # Environment
 .env
 .env.*
+.dev.vars
+.dev.vars.*
 !.env.example
+
+# Cloudflare
+.wrangler/
 
 # Logs
 *.log
