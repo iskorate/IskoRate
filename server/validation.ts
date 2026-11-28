@@ -17,6 +17,14 @@ export const professorFilterSchema = z.object({
   q: z.string().trim().max(120).optional(),
   campus: z.enum(CAMPUSES).optional(),
   college: z.enum(COLLEGES).optional(),
+  sort: z.enum(['name', 'rating', 'reviews']).optional(),
+});
+
+export const reviewFeedSchema = z.object({
+  campus: z.enum(CAMPUSES).optional(),
+  college: z.enum(COLLEGES).optional(),
+  sort: z.enum(['newest', 'upvoted', 'highest', 'lowest']).optional(),
+  limit: z.coerce.number().int().min(1).max(100).optional(),
 });
 
 export const createRatingSchema = z.object({

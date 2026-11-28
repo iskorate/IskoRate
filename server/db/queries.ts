@@ -40,6 +40,7 @@ export async function listProfessorSummaries(filters: {
   q?: string;
   campus?: string;
   college?: string;
+  sort?: 'name' | 'rating' | 'reviews';
   limit?: number;
 }) {
   const conditions = [];
@@ -54,12 +55,23 @@ export async function listProfessorSummaries(filters: {
     conditions.push(eq(professors.college, filters.college));
   }
 
+  const order =
+    filters.sort === 'rating'
+      ? [
+          desc(sql`coalesce(${publishedStats.averageRating}, 0)`),
+          desc(sql`coalesce(${publishedStats.ratingCount}, 0)`),
+          asc(professors.name),
+        ]
+      : filters.sort === 'reviews'
+        ? [desc(sql`coalesce(${publishedStats.ratingCount}, 0)`), asc(professors.name)]
+        : [asc(professors.name)];
+
   return db
     .select(summaryColumns)
     .from(professors)
     .leftJoin(publishedStats, eq(publishedStats.professorId, professors.id))
     .where(conditions.length > 0 ? and(...conditions) : undefined)
-    .orderBy(asc(professors.name))
+    .orderBy(...order)
     .limit(filters.limit ?? 100);
 }
 
@@ -89,8 +101,55 @@ export async function listPublishedRatings(professorId: string) {
     .orderBy(desc(ratings.createdAt));
 }
 
-export type AdminRatingStatus = RatingStatus | 'all';
+export type ReviewFeedSort = 'newest' | 'upvoted' | 'highest' | 'lowest';
 
+export async function listReviewFeed(filters: {
+  campus?: string;
+  college?: string;
+  sort?: ReviewFeedSort;
+  limit?: number;
+}) {
+  const conditions = [eq(ratings.status, 'published')];
+
+  if (filters.campus) {
+    conditions.push(eq(professors.campus, filters.campus));
+  }
+  if (filters.college) {
+    conditions.push(eq(professors.college, filters.college));
+  }
+
+  const order =
+    filters.sort === 'upvoted'
+      ? [desc(ratings.upvoteCount), desc(ratings.createdAt)]
+      : filters.sort === 'highest'
+        ? [desc(ratings.stars), desc(ratings.createdAt)]
+        : filters.sort === 'lowest'
+          ? [asc(ratings.stars), desc(ratings.createdAt)]
+          : [desc(ratings.createdAt)];
+
+  return db
+    .select({
+      id: ratings.id,
+      stars: ratings.stars,
+      subject: ratings.subject,
+      comment: ratings.comment,
+      upvoteCount: ratings.upvoteCount,
+      createdAt: ratings.createdAt,
+      professor: {
+        id: professors.id,
+        name: professors.name,
+        campus: professors.campus,
+        college: professors.college,
+      },
+    })
+    .from(ratings)
+    .innerJoin(professors, eq(professors.id, ratings.professorId))
+    .where(and(...conditions))
+    .orderBy(...order)
+    .limit(filters.limit ?? 60);
+}
+
+export type AdminRatingStatus = RatingStatus | 'all';
 export async function listAdminRatings(status: AdminRatingStatus) {
   return db
     .select({

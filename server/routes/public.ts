@@ -1,7 +1,7 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { Router } from 'express';
 import { db } from '../db';
-import { getProfessorSummary, listProfessorSummaries, listPublishedRatings } from '../db/queries';
+import { getProfessorSummary, listProfessorSummaries, listPublishedRatings, listReviewFeed } from '../db/queries';
 import { professors, ratings } from '../db/schema';
 import {
   createProfessorSchema,
@@ -10,9 +10,38 @@ import {
   firstIssue,
   idSchema,
   professorFilterSchema,
+  reviewFeedSchema,
 } from '../validation';
 
 export const publicRouter = Router();
+
+publicRouter.get('/stats', async (_req, res) => {
+  const result = await db.execute(sql`
+    select
+      (select count(*)::int from professors) as professors,
+      (select count(*)::int from ratings where status = 'published') as published_ratings
+  `);
+
+  const row = (result.rows as { professors: number; published_ratings: number }[])[0];
+
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({
+    professors: row?.professors ?? 0,
+    publishedRatings: row?.published_ratings ?? 0,
+  });
+});
+
+publicRouter.get('/reviews', async (req, res) => {
+  const parsed = reviewFeedSchema.safeParse(req.query);
+
+  if (!parsed.success) {
+    res.status(400).json({ error: firstIssue(parsed.error) });
+    return;
+  }
+
+  const rows = await listReviewFeed({ ...parsed.data, limit: parsed.data.limit ?? 60 });
+  res.json(rows);
+});
 
 publicRouter.get('/professors', async (req, res) => {
   const parsed = professorFilterSchema.safeParse(req.query);
