@@ -10,6 +10,7 @@ import {
 
 import { ProfessorCard } from '../components/ProfessorCard';
 import { ReviewCard } from '../components/ReviewCard';
+import { Alert, AlertDescription, AlertTitle } from '../components/ui/alert';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
@@ -27,6 +28,11 @@ import { CAMPUSES, COLLEGES } from '../../shared/constants';
 import type { FeedRating, ProfessorSummary, SiteStats } from '../types';
 
 const ALL = 'all';
+
+type SectionState<T> =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'ready'; rows: T[] };
 
 const quickCampuses = [
   { label: 'Main Campus', value: 'Main Campus (Sta. Mesa)' },
@@ -61,17 +67,35 @@ export function HomePage() {
   const [campus, setCampus] = useState('');
   const [college, setCollege] = useState('');
   const [stats, setStats] = useState<SiteStats | null>(null);
-  const [topProfessors, setTopProfessors] = useState<ProfessorSummary[]>([]);
-  const [recentReviews, setRecentReviews] = useState<FeedRating[]>([]);
+  const [topProfessors, setTopProfessors] = useState<SectionState<ProfessorSummary>>({
+    status: 'loading',
+  });
+  const [recentReviews, setRecentReviews] = useState<SectionState<FeedRating>>({
+    status: 'loading',
+  });
+
+  function loadStats() {
+    api<SiteStats>('/stats').then(setStats).catch(() => setStats(null));
+  }
+
+  function loadTopProfessors() {
+    setTopProfessors({ status: 'loading' });
+    api<ProfessorSummary[]>('/professors?sort=rating&limit=4')
+      .then((rows) => setTopProfessors({ status: 'ready', rows }))
+      .catch(() => setTopProfessors({ status: 'error' }));
+  }
+
+  function loadRecentReviews() {
+    setRecentReviews({ status: 'loading' });
+    api<FeedRating[]>('/reviews?sort=newest&limit=3')
+      .then((rows) => setRecentReviews({ status: 'ready', rows }))
+      .catch(() => setRecentReviews({ status: 'error' }));
+  }
 
   useEffect(() => {
-    api<SiteStats>('/stats').then(setStats).catch(() => setStats(null));
-    api<ProfessorSummary[]>('/professors?sort=rating&limit=4')
-      .then(setTopProfessors)
-      .catch(() => setTopProfessors([]));
-    api<FeedRating[]>('/reviews?sort=newest&limit=3')
-      .then(setRecentReviews)
-      .catch(() => setRecentReviews([]));
+    loadStats();
+    loadTopProfessors();
+    loadRecentReviews();
   }, []);
 
   function openDirectory() {
@@ -199,7 +223,7 @@ export function HomePage() {
             </form>
 
             <p className="mt-4 text-xs text-muted-foreground">
-              Search {stats ? stats.professors : '…'} professor profiles by name, campus, or
+              Search {stats ? `${stats.professors} ` : ''}professor profiles by name, campus, or
               college.
             </p>
 
@@ -259,13 +283,23 @@ export function HomePage() {
           </Link>
         </div>
 
-        {topProfessors.length === 0 ? (
+        {topProfessors.status === 'loading' ? (
+          <SectionLoading message="Loading professors..." />
+        ) : topProfessors.status === 'error' ? (
+          <SectionError
+            title="Could not load professors."
+            onRetry={() => {
+              loadTopProfessors();
+              if (!stats) loadStats();
+            }}
+          />
+        ) : topProfessors.rows.length === 0 ? (
           <div className="rounded-lg border border-dashed border-border bg-card/40 px-6 py-10 text-center text-sm text-muted-foreground">
             No professors yet. Add the first one from the directory.
           </div>
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
-            {topProfessors.map((professor) => (
+            {topProfessors.rows.map((professor) => (
               <ProfessorCard key={professor.id} professor={professor} />
             ))}
           </div>
@@ -287,13 +321,23 @@ export function HomePage() {
           </Link>
         </div>
 
-        {recentReviews.length === 0 ? (
+        {recentReviews.status === 'loading' ? (
+          <SectionLoading message="Loading reviews..." />
+        ) : recentReviews.status === 'error' ? (
+          <SectionError
+            title="Could not load reviews."
+            onRetry={() => {
+              loadRecentReviews();
+              if (!stats) loadStats();
+            }}
+          />
+        ) : recentReviews.rows.length === 0 ? (
           <div className="rounded-lg border border-dashed border-border bg-card/40 px-6 py-10 text-center text-sm text-muted-foreground">
             No published reviews yet.
           </div>
         ) : (
           <div className="space-y-3">
-            {recentReviews.map((rating) => (
+            {recentReviews.rows.map((rating) => (
               <ReviewCard key={rating.id} rating={rating} professor={rating.professor} showProfessor />
             ))}
           </div>
@@ -399,5 +443,27 @@ export function HomePage() {
         </Tabs>
       </section>
     </>
+  );
+}
+
+function SectionLoading({ message }: { message: string }) {
+  return (
+    <p className="py-10 text-center text-sm text-muted-foreground" role="status">
+      {message}
+    </p>
+  );
+}
+
+function SectionError({ title, onRetry }: { title: string; onRetry: () => void }) {
+  return (
+    <Alert variant="destructive">
+      <AlertTitle>{title}</AlertTitle>
+      <AlertDescription>
+        <p>Check your connection, then try again.</p>
+        <Button className="mt-2" size="sm" variant="outline" type="button" onClick={onRetry}>
+          Try again
+        </Button>
+      </AlertDescription>
+    </Alert>
   );
 }
