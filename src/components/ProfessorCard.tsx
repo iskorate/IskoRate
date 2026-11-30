@@ -20,7 +20,7 @@ export function ProfessorCard({ professor }: { professor: ProfessorSummary }) {
 
   return (
     <Link
-      className="group flex h-full flex-col justify-between gap-4 rounded-lg border border-border bg-card p-5 transition-all outline-none hover:-translate-y-0.5 hover:border-foreground/35 hover:shadow-[4px_4px_0_0_var(--border)] focus-visible:ring-ring/40 focus-visible:ring-[3px]"
+      className="group flex h-full min-w-0 flex-col justify-between gap-4 rounded-lg border border-border bg-card p-5 transition-all outline-none hover:-translate-y-0.5 hover:border-foreground/35 hover:shadow-[4px_4px_0_0_var(--border)] focus-visible:ring-ring/40 focus-visible:ring-[3px]"
       to={`/professor/${encodeURIComponent(professor.id)}`}
     >
       <div className="flex items-start gap-3">
@@ -28,7 +28,7 @@ export function ProfessorCard({ professor }: { professor: ProfessorSummary }) {
           {initials(professor.name)}
         </div>
         <div className="min-w-0">
-          <h3 className="truncate text-lg leading-tight">{professor.name}</h3>
+          <h3 className="text-lg leading-tight wrap-anywhere">{professor.name}</h3>
           <p className="mt-1 text-xs text-muted-foreground">{professor.campus}</p>
           <p className="text-xs text-muted-foreground">{professor.college}</p>
         </div>
