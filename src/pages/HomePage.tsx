@@ -140,7 +140,7 @@ export function HomePage() {
               }}
             >
               <div className="flex flex-col gap-2 sm:flex-row">
-                <div className="relative flex-1">
+                <div className="relative flex-1 rounded-md transition-shadow has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring">
                   <Label className="sr-only" htmlFor="searchInput">
                     Professor name
                   </Label>
