@@ -261,7 +261,7 @@ export function HomePage() {
         ].map((item) => (
           <div key={item.label} className="bg-card px-4 py-6 text-center">
             <div className="font-serif text-3xl leading-none sm:text-4xl">{item.value}</div>
-            <div className="mt-2 text-[10px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+            <div className="mt-2 text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
               {item.label}
             </div>
           </div>

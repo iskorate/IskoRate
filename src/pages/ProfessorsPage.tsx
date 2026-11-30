@@ -207,7 +207,7 @@ export function ProfessorsPage() {
           </p>
 
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
+            <span className="text-[11px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
               Sort by
             </span>
             <Tabs value={sort} onValueChange={setSort}>
