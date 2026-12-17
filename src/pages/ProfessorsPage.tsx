@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Plus, Search } from 'lucide-react';
 
@@ -31,25 +31,50 @@ const sorts = [
   { value: 'reviews', label: 'Most reviewed' },
 ];
 
+function withParam(current: URLSearchParams, name: string, value: string) {
+  const next = new URLSearchParams(current);
+  if (value) next.set(name, value);
+  else next.delete(name);
+  return next;
+}
+
 export function ProfessorsPage() {
   usePageMeta('Professors | IskoRate');
 
-  const [searchParams] = useSearchParams();
-  const [term, setTerm] = useState(() => searchParams.get('q') ?? '');
-  const [campus, setCampus] = useState(() => searchParams.get('campus') ?? '');
-  const [college, setCollege] = useState(() => searchParams.get('college') ?? '');
-  const [sort, setSort] = useState(() => searchParams.get('sort') ?? DEFAULT_SORT);
+  // The URL holds the search and filters, so they survive Back and a refresh.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urlQuery = searchParams.get('q') ?? '';
+  const campus = searchParams.get('campus') ?? '';
+  const college = searchParams.get('college') ?? '';
+  const sort = searchParams.get('sort') ?? DEFAULT_SORT;
+
+  // The text box keeps its own state so typing never waits for the router.
+  const [term, setTerm] = useState(urlQuery);
+  const writtenQuery = useRef(urlQuery);
   const [refresh, setRefresh] = useState(0);
   const [rows, setRows] = useState<ProfessorSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  // Follow URL changes made elsewhere, such as a navigation link, but ignore
+  // the ones this page wrote so they cannot undo newer typing.
   useEffect(() => {
-    setTerm(searchParams.get('q') ?? '');
-    setCampus(searchParams.get('campus') ?? '');
-    setCollege(searchParams.get('college') ?? '');
-    setSort(searchParams.get('sort') ?? DEFAULT_SORT);
-  }, [searchParams]);
+    if (urlQuery === writtenQuery.current) return;
+    writtenQuery.current = urlQuery;
+    setTerm(urlQuery);
+  }, [urlQuery]);
+
+  useEffect(() => {
+    const query = term.trim();
+    if (query === urlQuery) return;
+
+    const timer = window.setTimeout(() => {
+      writtenQuery.current = query;
+      setSearchParams((current) => withParam(current, 'q', query), { replace: true });
+    }, 250);
+
+    return () => window.clearTimeout(timer);
+  }, [term, urlQuery, setSearchParams]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -82,11 +107,14 @@ export function ProfessorsPage() {
     };
   }, [term, campus, college, sort, refresh]);
 
+  function setFilter(name: 'campus' | 'college' | 'sort', value: string) {
+    setSearchParams((current) => withParam(current, name, value), { replace: true });
+  }
+
   function resetFilters() {
     setTerm('');
-    setCampus('');
-    setCollege('');
-    setSort(DEFAULT_SORT);
+    writtenQuery.current = '';
+    setSearchParams({}, { replace: true });
     setRefresh((value) => value + 1);
   }
 
@@ -155,7 +183,7 @@ export function ProfessorsPage() {
             <Label htmlFor="campusFilter">Campus</Label>
             <Select
               value={campus || ALL}
-              onValueChange={(value) => setCampus(value === ALL ? '' : value)}
+              onValueChange={(value) => setFilter('campus', value === ALL ? '' : value)}
             >
               <SelectTrigger id="campusFilter" className="w-full">
                 <SelectValue placeholder="All campuses" />
@@ -175,7 +203,7 @@ export function ProfessorsPage() {
             <Label htmlFor="collegeFilter">College or department</Label>
             <Select
               value={college || ALL}
-              onValueChange={(value) => setCollege(value === ALL ? '' : value)}
+              onValueChange={(value) => setFilter('college', value === ALL ? '' : value)}
             >
               <SelectTrigger id="collegeFilter" className="w-full">
                 <SelectValue placeholder="All colleges and departments" />
@@ -207,10 +235,13 @@ export function ProfessorsPage() {
           </p>
 
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
+            <span className="text-[11px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
               Sort by
             </span>
-            <Tabs value={sort} onValueChange={setSort}>
+            <Tabs
+              value={sort}
+              onValueChange={(value) => setFilter('sort', value === DEFAULT_SORT ? '' : value)}
+            >
               <TabsList aria-label="Sort professors" className="max-w-full">
                 {sorts.map((option) => (
                   <TabsTrigger

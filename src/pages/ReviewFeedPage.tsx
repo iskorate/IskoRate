@@ -119,9 +119,16 @@ export function ReviewFeedPage() {
 
       <div className="mt-7 flex flex-col gap-3 rounded-lg border border-border bg-card p-4 lg:flex-row lg:items-end lg:justify-between">
         <Tabs value={sort} onValueChange={(value) => setSort(value as SortMode)}>
-          <TabsList className="w-full lg:w-fit" aria-label="Sort reviews">
+          <TabsList
+            className="grid h-auto w-full grid-cols-2 rounded-2xl sm:inline-flex sm:h-10 sm:rounded-full lg:w-fit"
+            aria-label="Sort reviews"
+          >
             {sortTabs.map((tab) => (
-              <TabsTrigger key={tab.value} value={tab.value} className="px-3 text-xs sm:text-sm">
+              <TabsTrigger
+                key={tab.value}
+                value={tab.value}
+                className="h-10 px-3 text-xs sm:h-full sm:text-sm"
+              >
                 {tab.label}
               </TabsTrigger>
             ))}

@@ -43,12 +43,12 @@ export function ReviewCard({
       {showProfessor && professor ? (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-border/70 pb-3">
           <Link
-            className="group inline-flex items-center gap-1.5 font-serif text-lg leading-tight transition-colors hover:text-gold"
+            className="group inline-flex min-w-0 items-center gap-1.5 font-serif text-lg leading-tight wrap-anywhere transition-colors hover:text-gold"
             to={`/professor/${encodeURIComponent(professor.id)}`}
           >
             {professor.name}
             <ArrowUpRight
-              className="size-4 text-gold transition-transform group-hover:translate-x-0.5"
+              className="size-4 shrink-0 text-gold transition-transform group-hover:translate-x-0.5"
               aria-hidden="true"
             />
           </Link>
