@@ -51,7 +51,7 @@ publicRouter.get('/professors', async (req, res) => {
     return;
   }
 
-  const rows = await listProfessorSummaries({ ...parsed.data, limit: 100 });
+  const rows = await listProfessorSummaries({ ...parsed.data, limit: parsed.data.limit ?? 100 });
   res.json(rows);
 });
 
